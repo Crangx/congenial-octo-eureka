@@ -1,0 +1,435 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Vick's Marine Lab — Quick Dashboard</title>
+<style>
+  :root{
+    --bg:#0b1221;     /* dark navy */
+    --accent:#6cabd4; /* man-city-ish teal */
+    --muted:#8899aa;
+    --card:#0f1a2a;
+    --glass: rgba(255,255,255,0.04);
+    font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+  }
+  html,body{height:100%;margin:0;background:linear-gradient(180deg,var(--bg),#071226);color:#e6f0fb}
+  .wrap{max-width:980px;margin:28px auto;padding:20px;display:grid;grid-template-columns:360px 1fr;gap:20px}
+  .card{background:linear-gradient(180deg,var(--card),#08121a);border-radius:14px;padding:18px;box-shadow:0 6px 20px rgba(0,0,0,0.6);backdrop-filter: blur(6px);border:1px solid rgba(255,255,255,0.03)}
+  h1{margin:0;font-size:20px;display:flex;align-items:center;gap:10px}
+  .sub{color:var(--muted);font-size:13px;margin-top:6px}
+  .profile{
+    display:flex;gap:10px;align-items:center;margin-top:14px
+  }
+  .avatar{width:64px;height:64px;border-radius:12px;background:linear-gradient(135deg,var(--accent),#2a7dbb);display:flex;align-items:center;justify-content:center;font-weight:700;color:#012;box-shadow:0 6px 18px rgba(0,0,0,0.5)}
+  .small{font-size:13px;color:var(--muted)}
+  button{
+    background:var(--accent);border:none;color:#012;padding:10px 12px;border-radius:10px;font-weight:700;cursor:pointer;
+    box-shadow: 0 6px 18px rgba(108,171,212,0.14);
+  }
+  .muted-btn{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted);padding:8px 10px;border-radius:10px;cursor:pointer}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .stat{padding:10px;background:var(--glass);border-radius:10px;text-align:center}
+  .bignum{font-size:20px;font-weight:800}
+  .center{display:flex;align-items:center;justify-content:center;flex-direction:column}
+  .note-box{margin-top:12px;padding:12px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));min-height:110px}
+  .actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .feed{padding:14px;border-radius:12px;margin-bottom:12px;background:linear-gradient(180deg,#071827, #05111a);border:1px solid rgba(255,255,255,0.03)}
+  /* canvas ship */
+  #sea{width:100%;height:160px;border-radius:10px;background:linear-gradient(180deg,#03121a,#021016);display:block;margin-top:12px}
+  .flexcol{display:flex;flex-direction:column}
+  .righttop{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  input, textarea{background:transparent;border:1px solid rgba(255,255,255,0.04);color:inherit;padding:8px;border-radius:8px;width:100%;outline:none}
+  code{background:rgba(0,0,0,0.35);padding:6px;border-radius:6px;display:block}
+  .caption{padding:10px;border-radius:10px;background:linear-gradient(180deg,rgba(255,255,255,0.02),transparent);font-weight:600}
+  footer{margin-top:20px;color:var(--muted);font-size:12px;text-align:center}
+  .tag{display:inline-block;background:rgba(255,255,255,0.03);padding:6px 8px;border-radius:8px;margin-right:6px;font-size:12px}
+  .chip{padding:6px 8px;border-radius:8px;border:1px dashed rgba(255,255,255,0.03);font-size:12px}
+  .row{display:flex;gap:8px}
+  .hint{font-size:12px;color:var(--muted);margin-top:8px}
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <!-- LEFT COLUMN -->
+    <div class="card">
+      <div class="righttop">
+        <div>
+          <h1>Vick's Marine Lab</h1>
+          <div class="sub">Personalized dashboard — quick generator & socials toolkit</div>
+        </div>
+        <div style="text-align:right">
+          <div class="small">Role</div>
+          <div style="font-weight:800">Undergrad • Marine Eng.</div>
+        </div>
+      </div>
+
+      <div class="profile">
+        <div class="avatar" id="avatar">V</div>
+        <div style="flex:1">
+          <div style="font-weight:800">Vick</div>
+          <div class="small">@crang_x · Juja</div>
+          <div class="small" id="moodline">Mood: steady like a trimmed ballast</div>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="small">Uni</div>
+          <div class="bignum">JKUAT</div>
+        </div>
+        <div class="stat">
+          <div class="small">Fav Club</div>
+          <div class="bignum">Man City</div>
+        </div>
+      </div>
+
+      <div class="note-box">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-weight:800">Gangster Sigma Notes</div>
+          <div class="small">Swipe to generate</div>
+        </div>
+        <div id="note" style="margin-top:10px;font-size:15px;line-height:1.35">
+          "I move like tide: silent, inevitable. Study. Sail. Rise."
+        </div>
+
+        <div class="actions">
+          <button id="genNote">Generate Note</button>
+          <button class="muted-btn" id="copyNote">Copy Caption</button>
+          <button class="muted-btn" id="saveNote">Save to feed</button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-weight:800">Marine Tips</div>
+          <div class="small">engineering quick-hacks</div>
+        </div>
+        <div style="margin-top:8px" id="tips">
+          <div class="feed">Trim the load: keep drawings simple, label everything, practice cross-sectional sketches.</div>
+        </div>
+      </div>
+
+      <div style="margin-top:8px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-weight:800">Insta Caption</div>
+          <div class="small">Ready-to-copy</div>
+        </div>
+        <div class="caption" id="caption">"New chapter: Juja // Marine Eng // City blue in my veins." </div>
+        <div class="row" style="margin-top:8px">
+          <button id="copyCap">Copy</button>
+          <button class="muted-btn" id="randomCap">Randomize</button>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN -->
+    <div class="card">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+        <div>
+          <h1>Sea Simulator & Progress</h1>
+          <div class="sub">A tiny animated sea + study streak generator</div>
+        </div>
+        <div style="text-align:right">
+          <div class="small">Nickname</div>
+          <div style="font-weight:800" id="nick">Vick • The Sigma Sailor</div>
+        </div>
+      </div>
+
+      <canvas id="sea"></canvas>
+
+      <div style="display:flex;gap:12px;margin-top:12px;align-items:center">
+        <div style="flex:1">
+          <div style="font-weight:800">Streak (study days)</div>
+          <div class="small">Track a micro-goal</div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <input id="streakInput" type="number" min="0" value="3" />
+            <button id="applyStreak">Apply</button>
+            <button class="muted-btn" id="addStreak">+1 day</button>
+          </div>
+        </div>
+        <div style="width:220px;padding-left:12px;border-left:1px solid rgba(255,255,255,0.03)">
+          <div style="font-weight:800">Study Meter</div>
+          <div id="meter" style="margin-top:8px;font-size:22px;font-weight:800">3 days</div>
+          <div class="hint">Consistency > intensity. Tiny wins stack.</div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;display:flex;gap:12px;align-items:center">
+        <div style="flex:1">
+          <div style="font-weight:800">Random Marine Problem</div>
+          <div class="small">Click to get a quick practice question</div>
+          <div style="display:flex;gap:8px;margin-top:8px">
+            <button id="genProb">Generate Problem</button>
+            <button class="muted-btn" id="showSol">Show Solution</button>
+          </div>
+        </div>
+
+        <div style="width:260px">
+          <div style="font-weight:800">Latest saved feed</div>
+          <div id="feedList" style="margin-top:8px">
+            <div class="feed">"I move like tide: silent, inevitable. Study. Sail. Rise."</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div style="font-weight:800">Quick Controls</div>
+          <div class="small">Personalize</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px">
+          <input id="nickInput" placeholder="Set nickname (eg: Sigma Sailor)" />
+          <button id="setNick" class="muted-btn">Set</button>
+          <button id="cityColors" class="muted-btn">City Theme</button>
+        </div>
+      </div>
+
+      <footer>Made for Vick • Paste this file and open in browser • Sophie says hi 👋</footer>
+    </div>
+  </div>
+
+<script>
+(function(){
+  // --- personal data (from what we know) ---
+  const user = {
+    name: "Vick",
+    ig: "@crang_x",
+    uni: "JKUAT",
+    cityClub: "Man City",
+    location: "Juja",
+    mood: "steady",
+  };
+
+  // DOM refs
+  const noteEl = document.getElementById('note');
+  const genNoteBtn = document.getElementById('genNote');
+  const copyNoteBtn = document.getElementById('copyNote');
+  const saveNoteBtn = document.getElementById('saveNote');
+  const feedList = document.getElementById('feedList');
+  const captionEl = document.getElementById('caption');
+  const copyCapBtn = document.getElementById('copyCap');
+  const randomCapBtn = document.getElementById('randomCap');
+  const nickEl = document.getElementById('nick');
+  const setNickBtn = document.getElementById('setNick');
+  const nickInput = document.getElementById('nickInput');
+  const cityThemeBtn = document.getElementById('cityColors');
+
+  // short generators
+  const adjectives = ["silent","relentless","steady","calm","undercurrent","iron-willed","ruthless-calm"];
+  const verbs = ["study","sail","engineer","grind","rise","trim","navigate"];
+  const extras = [
+    "I keep the ballast low and ambitions high.",
+    "Blueprints in my pocket, sea in my lungs.",
+    "City blue in my veins, metal in my hands.",
+    "Quiet moves, big tides.",
+    "No noise. Just maintenance and momentum."
+  ];
+
+  function makeNote(){
+    const a = adjectives[Math.floor(Math.random()*adjectives.length)];
+    const v = verbs[Math.floor(Math.random()*verbs.length)];
+    const e = extras[Math.floor(Math.random()*extras.length)];
+    return `I move like the tide — ${a}. ${v.charAt(0).toUpperCase()+v.slice(1)}. ${e}`;
+  }
+
+  genNoteBtn.addEventListener('click', ()=> noteEl.textContent = makeNote());
+  copyNoteBtn.addEventListener('click', async ()=>{
+    try{
+      await navigator.clipboard.writeText(noteEl.textContent);
+      copyNoteBtn.textContent = "Copied ✓";
+      setTimeout(()=> copyNoteBtn.textContent = "Copy Caption",1200);
+    }catch(e){ alert("Could not copy. Try selecting text and Ctrl+C"); }
+  });
+
+  saveNoteBtn.addEventListener('click', ()=>{
+    const el = document.createElement('div');
+    el.className = 'feed';
+    el.textContent = noteEl.textContent;
+    feedList.prepend(el);
+  });
+
+  // captions
+  const caps = [
+    `New chapter: ${user.location} // Marine Eng // ${user.cityClub} blue in my veins.`,
+    `Quiet grind. Loud goals. ${user.ig}`,
+    `Engine rooms & midnight notes — studying to sail farther.`,
+    `Ballast trimmed, head steady. #MarineEng #JKUAT`,
+    `City blue skies, cargo-hold dreams. ${user.name}`
+  ];
+
+  randomCapBtn.addEventListener('click', ()=>{
+    captionEl.textContent = caps[Math.floor(Math.random()*caps.length)];
+  });
+
+  copyCapBtn.addEventListener('click', async ()=>{
+    try{
+      await navigator.clipboard.writeText(captionEl.textContent);
+      copyCapBtn.textContent = "Copied ✓";
+      setTimeout(()=> copyCapBtn.textContent = "Copy",1200);
+    }catch(e){ alert("Copy failed"); }
+  });
+
+  // nickname
+  setNickBtn.addEventListener('click', ()=>{
+    const v = nickInput.value.trim();
+    if(v) {
+      nickEl.textContent = `${user.name} • ${v}`;
+      nickInput.value = "";
+    }
+  });
+
+  cityThemeBtn.addEventListener('click', ()=>{
+    document.documentElement.style.setProperty('--accent','#77d0ff');
+    document.documentElement.style.setProperty('--card','#072033');
+  });
+
+  // streak meter
+  const streakInput = document.getElementById('streakInput');
+  const applyStreak = document.getElementById('applyStreak');
+  const addStreak = document.getElementById('addStreak');
+  const meter = document.getElementById('meter');
+
+  function updateMeter(val){
+    meter.textContent = `${val} day${val===1?"":"s"}`;
+    document.getElementById('moodline').textContent = `Mood: ${val>=7 ? "sailing steady" : "steady like a trimmed ballast"}`;
+  }
+
+  applyStreak.addEventListener('click', ()=> {
+    const v = Math.max(0, parseInt(streakInput.value||0));
+    updateMeter(v);
+  });
+  addStreak.addEventListener('click', ()=>{
+    let cur = parseInt(meter.textContent) || 0;
+    if(isNaN(cur)) cur = 0;
+    cur = cur + 1;
+    updateMeter(cur);
+  });
+
+  updateMeter(parseInt(streakInput.value));
+
+  // Marine problem generator (simple practice task)
+  const genProb = document.getElementById('genProb');
+  const showSol = document.getElementById('showSol');
+  let currentProb = null;
+  const problemArea = document.createElement('div');
+  problemArea.style.marginTop = '10px';
+  problemArea.style.padding = '10px';
+  problemArea.style.borderRadius = '8px';
+  problemArea.style.background = 'rgba(255,255,255,0.02)';
+  genProb.parentElement.appendChild(problemArea);
+
+  function generateProblem(){
+    // Basic buoyancy / displacement practice (small, solvable)
+    const w = Math.floor(Math.random()*80)+20; // cargo weight (kg)
+    const dens = [1000,1025,1030][Math.floor(Math.random()*3)]; // water density kg/m3
+    const prob = {
+      text: `A small lifeboat carries ${w} kg of cargo. If seawater density is ${dens} kg/m³, estimate the additional volume (in m³, to 3 d.p.) of displacement needed to support the cargo (assume g cancels).`,
+      sol: (w/dens).toFixed(3)
+    };
+    currentProb = prob;
+    problemArea.innerHTML = `<div style="font-weight:800">Practice:</div><div style="margin-top:6px">${prob.text}</div>`;
+    showSol.style.display = 'inline-block';
+  }
+
+  genProb.addEventListener('click', generateProblem);
+  showSol.addEventListener('click', ()=> {
+    if(currentProb) {
+      problemArea.innerHTML += `<div style="margin-top:8px;padding:8px;border-radius:8px;background:rgba(0,0,0,0.3)"><strong>Solution:</strong> Additional displacement ≈ <code>${currentProb.sol} m³</code></div>`;
+    }
+  });
+
+  // Sea canvas animation
+  const canvas = document.getElementById('sea');
+  const ctx = canvas.getContext('2d');
+  function resize(){
+    canvas.width = canvas.clientWidth * devicePixelRatio;
+    canvas.height = canvas.clientHeight * devicePixelRatio;
+    ctx.scale(devicePixelRatio, devicePixelRatio);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  let t = 0;
+  function draw(){
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    ctx.clearRect(0,0,w,h);
+
+    // sky gradient
+    const g = ctx.createLinearGradient(0,0,0,h);
+    g.addColorStop(0,'#04202a'); g.addColorStop(1,'#02121a');
+    ctx.fillStyle = g; ctx.fillRect(0,0,w,h);
+
+    // waves
+    function wave(y, amp, speed, color, phaseShift=0){
+      ctx.beginPath();
+      ctx.moveTo(0,h);
+      for(let x=0;x<=w;x+=10){
+        const yoff = Math.sin((x*0.02) + (t*speed) + phaseShift) * amp;
+        ctx.lineTo(x, y + yoff);
+      }
+      ctx.lineTo(w,h); ctx.closePath();
+      ctx.fillStyle = color; ctx.fill();
+    }
+
+    wave(h*0.7, 10, 0.02, 'rgba(20,140,180,0.25)', 0);
+    wave(h*0.74, 8, 0.03, 'rgba(25,160,200,0.22)', 1.4);
+    wave(h*0.78, 6, 0.04, 'rgba(40,180,220,0.17)', 2.7);
+
+    // simple boat
+    const bx = (w*0.5) + Math.sin(t*0.9)*60;
+    const by = h*0.65 + Math.sin(t*0.8)*8;
+    // hull
+    ctx.beginPath();
+    ctx.ellipse(bx, by, 90, 20, 0, Math.PI, 0);
+    ctx.fillStyle = '#2a7dbb'; ctx.fill();
+    // cabin
+    ctx.fillStyle = '#cfeffb';
+    ctx.fillRect(bx-30,by-28,60,22);
+    // mast
+    ctx.fillStyle = '#8a6b4a';
+    ctx.fillRect(bx-3,by-60,6,40);
+    // flag
+    ctx.beginPath();
+    ctx.moveTo(bx+3,by-60);
+    ctx.lineTo(bx+30,by-52);
+    ctx.lineTo(bx+3,by-46);
+    ctx.closePath();
+    ctx.fillStyle = '#77d0ff'; ctx.fill();
+
+    t += 0.02;
+    requestAnimationFrame(draw);
+  }
+  draw();
+
+  // small UX niceties
+  // seed with a note and a tip
+  noteEl.textContent = makeNote();
+  const tips = [
+    "Before class: redraw one diagram from memory.",
+    "Label parts on engine room sketches; use colors.",
+    "When stuck, explain problem to an empty chair (rubber duck).",
+    "Practice sectional views — draw them daily for 5 minutes.",
+    "Simplify: reduce complex system to 3 main flows."
+  ];
+  const tipsBox = document.getElementById('tips');
+  tipsBox.innerHTML = `<div class="feed">${tips[Math.floor(Math.random()*tips.length)]}</div>`;
+
+  // copy fallback (for older browsers)
+  if(!navigator.clipboard){
+    copyCapBtn.addEventListener('click', ()=> {
+      const t = captionEl.textContent;
+      prompt("Copy the caption below (Ctrl+C):", t);
+    });
+    copyNoteBtn.addEventListener('click', ()=> {
+      const t = noteEl.textContent;
+      prompt("Copy the caption below (Ctrl+C):", t);
+    });
+  }
+
+})();
+</script>
+</body>
+</html>
